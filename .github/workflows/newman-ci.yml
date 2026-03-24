@@ -1,0 +1,37 @@
+name: Run Newman Tests
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  newman-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v3
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+
+      - name: Install Newman
+        run: npm install -g newman newman-reporter-html
+
+      - name: Run Postman collection
+        run: |
+          newman run "JSONPLACE HOLDER.postman_collection.json" \
+          -e "JSP ENV.postman_environment.json" \
+          -r htmlextra --reporter-htmlextra-export report.html
+
+      - name: Upload report
+        uses: actions/upload-artifact@v3
+        with:
+          name: newman-report
+          path: report.html
